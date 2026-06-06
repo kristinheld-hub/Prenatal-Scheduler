@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prenatal Test Schedule | Golden Gate OB/GYN</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #f7f4f0;
+      color: #2d2d2d;
+      min-height: 100vh;
+      padding: 24px 16px;
+    }
+
+    .container { max-width: 700px; margin: 0 auto; }
+
+    header { text-align: center; margin-bottom: 28px; }
+    header h1 { font-size: 1.65rem; color: #6b4a7a; margin-bottom: 6px; }
+    header p { color: #666; font-size: 0.95rem; }
+
+    /* Input card */
+    .input-card {
+      background: white;
+      border-radius: 14px;
+      padding: 28px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+      margin-bottom: 24px;
+      text-align: center;
+    }
+    .input-card label {
+      display: block;
+      font-weight: 600;
+      font-size: 1rem;
+      color: #6b4a7a;
+      margin-bottom: 10px;
+    }
+    .input-row {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    input[type="date"], input[type="email"] {
+      padding: 10px 16px;
+      border: 2px solid #c9b3d8;
+      border-radius: 8px;
+      font-size: 1rem;
+      color: #2d2d2d;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input[type="date"]:focus, input[type="email"]:focus { border-color: #6b4a7a; }
+    input[type="email"] { width: 260px; }
+
+    .btn-primary {
+      padding: 10px 24px;
+      background: #6b4a7a;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-primary:hover { background: #56396a; }
+    .btn-primary:disabled { background: #b89dca; cursor: not-allowed; }
+
+    .ga-display { margin-top: 14px; font-size: 0.95rem; color: #555; }
+    .ga-display strong { color: #6b4a7a; }
+
+    /* Email reminder signup */
+    .reminder-card {
+      background: #f3eef8;
+      border: 2px solid #c9b3d8;
+      border-radius: 14px;
+      padding: 22px 24px;
+      margin-bottom: 24px;
+      display: none;
+    }
+    .reminder-card h3 {
+      font-size: 1rem;
+      color: #6b4a7a;
+      margin-bottom: 6px;
+    }
+    .reminder-card p {
+      font-size: 0.88rem;
+      color: #666;
+      margin-bottom: 14px;
+    }
+    .reminder-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .reminder-message {
+      margin-top: 10px;
+      font-size: 0.9rem;
+      padding: 8px 12px;
+      border-radius: 8px;
+      display: none;
+    }
+    .reminder-message.success { background: #eaf5ec; color: #2e7d4a; }
+    .reminder-message.error   { background: #fdecea; color: #c0392b; }
+
+    /* Results */
+    #results { display: none; }
+
+    .section-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: #999;
+      margin: 22px 0 10px;
+    }
+
+    .test-card {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 6px rgba(0,0,0,0.07);
+      border-left: 5px solid #ccc;
+    }
+    .test-card.due    { border-left-color: #d9534f; }
+    .test-card.soon   { border-left-color: #e8a020; }
+    .test-card.future { border-left-color: #6b4a7a; }
+    .test-card.done   { border-left-color: #5a9e6a; opacity: 0.72; }
+    .test-card.anytime { border-left-color: #4a90b8; }
+
+    .test-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .test-name { font-weight: 700; font-size: 1.05rem; color: #2d2d2d; }
+    .test-window { font-size: 0.85rem; color: #888; margin-top: 3px; }
+    .test-window .cal-dates { color: #555; }
+
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 20px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .badge-due    { background: #fdecea; color: #c0392b; }
+    .badge-soon   { background: #fff3e0; color: #b36200; }
+    .badge-future { background: #f3eef8; color: #6b4a7a; }
+    .badge-done   { background: #eaf5ec; color: #2e7d4a; }
+    .badge-anytime { background: #e8f4fb; color: #2471a3; }
+
+    .test-desc {
+      margin-top: 10px;
+      font-size: 0.9rem;
+      color: #444;
+      line-height: 1.55;
+    }
+    .test-desc a { color: #6b4a7a; font-weight: 600; }
+
+    .print-btn {
+      display: block;
+      margin: 24px auto 0;
+      background: white;
+      color: #6b4a7a;
+      border: 2px solid #6b4a7a;
+      padding: 10px 28px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .print-btn:hover { background: #f3eef8; }
+
+    footer {
+      text-align: center;
+      margin-top: 32px;
+      font-size: 0.78rem;
+      color: #bbb;
+    }
+
+    /* Print */
+    @media print {
+      body { background: white; padding: 0; }
+      .input-card, .reminder-card, .print-btn { display: none !important; }
+      .test-card { box-shadow: none; border: 1px solid #ddd; border-left: 5px solid #ccc; page-break-inside: avoid; }
+      .test-card.due     { border-left-color: #d9534f; }
+      .test-card.soon    { border-left-color: #e8a020; }
+      .test-card.future  { border-left-color: #6b4a7a; }
+      .test-card.done    { border-left-color: #5a9e6a; }
+      .test-card.anytime { border-left-color: #4a90b8; }
+      #results { display: block !important; }
+      .print-header { display: block !important; }
+    }
+    .print-header {
+      display: none;
+      text-align: center;
+      margin-bottom: 12px;
+      font-size: 0.85rem;
+      color: #555;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <h1>Your Prenatal Test Schedule</h1>
+    <p>Enter your due date to see which tests are recommended at each stage of pregnancy.</p>
+  </header>
+
+  <div class="input-card">
+    <label for="edd">Estimated Due Date (EDD)</label>
+    <div class="input-row">
+      <input type="date" id="edd" />
+      <button class="btn-primary" onclick="calculate()">Show My Schedule</button>
+    </div>
+    <div class="ga-display" id="ga-display"></div>
+  </div>
+
+  <!-- Email reminder signup — shown after schedule is calculated -->
+  <div class="reminder-card" id="reminder-card">
+    <h3>🔔 Get Reminded Before Each Test</h3>
+    <p>Enter your email and we'll send you a reminder 7 days before each test window opens.</p>
+    <div class="reminder-row">
+      <input type="email" id="patient-email" placeholder="your@email.com" />
+      <button class="btn-primary" id="remind-btn" onclick="signUpForReminders()">Sign Me Up</button>
+    </div>
+    <div class="reminder-message" id="reminder-msg"></div>
+  </div>
+
+  <div class="print-header" id="print-header"></div>
+  <div id="results"></div>
+  <button class="print-btn" id="print-btn" onclick="window.print()" style="display:none">🖨️ Print My Schedule</button>
+
+  <footer>
+    Golden Gate OB/GYN &nbsp;·&nbsp; This schedule is for informational purposes. Your provider may adjust recommendations based on your individual care plan.
+  </footer>
+
+</div>
+
+<script>
+  const TESTS = [
+    {
+      id: 'carrier',
+      name: 'Carrier Screening',
+      windowLabel: 'Recommended early in pregnancy',
+      startWeek: 0,
+      endWeek: 20,
+      anytime: true,
+      description: `Many of us are carriers of a handful of genetic diseases that do not impact our everyday lives. However, when both parents carry the same genetic mutation for a disease, any baby you have together will have a 25% chance of inheriting that disease. A simple blood draw can test you and your partner for 150+ genetic disorders, including Cystic Fibrosis, Spinal Muscular Atrophy, and Fragile X. <a href="https://www.natera.com/womens-health/horizon-advanced-carrier-screening/patients/#pg-menu-tabs" target="_blank">Watch a short video →</a>`
+    },
+    {
+      id: 'nipt',
+      name: 'NIPT (Noninvasive Prenatal Testing)',
+      windowLabel: '10 – 22 weeks',
+      startWeek: 10,
+      endWeek: 22,
+      description: `A noninvasive blood draw that detects common fetal chromosomal abnormalities (Down Syndrome / Trisomy 21, Edwards Syndrome / Trisomy 18, Patau Syndrome / Trisomy 13) and rare sex chromosome conditions. This test is sent directly to Natera Laboratories by your provider. <a href="https://www.natera.com/womens-health/panorama-nipt-prenatal-screening/patients/" target="_blank">Watch a short video →</a>`
+    },
+    {
+      id: 'nt',
+      name: 'Nuchal Translucency (NT) Ultrasound',
+      windowLabel: '12w 0d – 13w 6d',
+      startWeek: 12,
+      endWeek: 13 + 6/7,
+      description: `An early ultrasound assessing the baby's heart, placental site, and other anatomical structures. Performed at UCSF, across the hall from us. Your order will be placed at your prenatal visit — schedule in person or call <strong>415.502.1330</strong>.`
+    },
+    {
+      id: 'msafp',
+      name: 'Maternal-Serum AFP (MSAFP)',
+      windowLabel: '15 – 20 weeks',
+      startWeek: 15,
+      endWeek: 20,
+      description: `A second trimester blood draw offered through the California Prenatal Screening Program (CPSP) that screens for Abdominal Wall Defects and Open Neural Tube Defects (ONTD).`
+    },
+    {
+      id: 'anatomy',
+      name: 'Anatomy Ultrasound',
+      windowLabel: '20 – 22 weeks',
+      startWeek: 20,
+      endWeek: 22,
+      description: `A detailed ultrasound that examines fetal anatomy in depth. Performed at UCSF. Your order will be placed at your prenatal visit — schedule in person or call <strong>415.502.1330</strong>.`
+    },
+    {
+      id: 'glt',
+      name: 'Glucose Load Test (GLT)',
+      windowLabel: '24 – 28 weeks',
+      startWeek: 24,
+      endWeek: 28,
+      description: `A one-hour blood draw screening for gestational diabetes. You will drink a glucose solution, then have your blood drawn one hour later. No fasting required beforehand.`
+    },
+    {
+      id: 'gbs',
+      name: 'Group Beta Strep (GBS) Screen',
+      windowLabel: 'Around 36 weeks',
+      startWeek: 35,
+      endWeek: 37,
+      description: `A swab test around 36 weeks checking for Group B Streptococcus bacteria. Results guide antibiotic treatment during labor to protect your baby.`
+    }
+  ];
+
+  let currentLmp = null;
+  let currentEdd = null;
+
+  function getLmp(eddValue) {
+    const eddDate = new Date(eddValue + 'T12:00:00');
+    return new Date(eddDate.getTime() - 280 * 24 * 60 * 60 * 1000);
+  }
+
+  function gaFromLmp(lmp) {
+    const today = new Date(); today.setHours(0,0,0,0);
+    return (today - lmp) / (7 * 24 * 60 * 60 * 1000);
+  }
+
+  function lmpPlusWeeks(lmp, weeks) {
+    return new Date(lmp.getTime() + weeks * 7 * 24 * 60 * 60 * 1000);
+  }
+
+  function fmtDate(d) {
+    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  }
+
+  function statusOf(test, gaWeeks) {
+    if (test.anytime) return gaWeeks > test.endWeek ? 'done' : 'anytime';
+    if (gaWeeks > test.endWeek) return 'done';
+    if (gaWeeks >= test.startWeek) return 'due';
+    if (gaWeeks >= test.startWeek - 2) return 'soon';
+    return 'future';
+  }
+
+  function calculate() {
+    const eddInput = document.getElementById('edd').value;
+    if (!eddInput) { alert('Please enter your due date.'); return; }
+
+    currentEdd = eddInput;
+    currentLmp = getLmp(eddInput);
+    const gaWeeks = gaFromLmp(currentLmp);
+    const gaWhole = Math.floor(gaWeeks);
+    const gaDays = Math.round((gaWeeks - gaWhole) * 7);
+
+    if (gaWeeks < 0 || gaWeeks > 42) {
+      document.getElementById('ga-display').innerHTML =
+        '<span style="color:#c0392b">Please check your due date — it looks outside the typical range.</span>';
+      return;
+    }
+
+    document.getElementById('ga-display').innerHTML =
+      `Today you are <strong>${gaWhole} weeks and ${gaDays} day${gaDays !== 1 ? 's' : ''}</strong> pregnant.`;
+
+    const eddFormatted = new Date(eddInput + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+    document.getElementById('print-header').textContent =
+      `EDD: ${eddFormatted}  ·  Gestational Age Today: ${gaWhole}w ${gaDays}d`;
+
+    const due = [], soon = [], future = [], done = [], anytime = [];
+    TESTS.forEach(t => {
+      const s = statusOf(t, gaWeeks);
+      ({ due, soon, future, done, anytime })[s]?.push(t) ||
+      [due,soon,future,done,anytime].find((_, i) => ['due','soon','future','done','anytime'][i]===s)?.push(t);
+      // simpler:
+      if (s === 'due') due.push(t);
+      else if (s === 'soon') soon.push(t);
+      else if (s === 'future') future.push(t);
+      else if (s === 'done') done.push(t);
+      else if (s === 'anytime') anytime.push(t);
+    });
+
+    // (clear accidental doubles from the logic above — use a Set approach)
+    // Actually let's just redo this cleanly:
+    due.length = soon.length = future.length = done.length = anytime.length = 0;
+    TESTS.forEach(t => {
+      const s = statusOf(t, gaWeeks);
+      if (s === 'due') due.push(t);
+      else if (s === 'soon') soon.push(t);
+      else if (s === 'future') future.push(t);
+      else if (s === 'done') done.push(t);
+      else if (s === 'anytime') anytime.push(t);
+    });
+
+    function renderSection(title, tests, status, badgeClass, badgeText) {
+      if (!tests.length) return '';
+      let s = `<div class="section-title">${title}</div>`;
+      tests.forEach(t => {
+        const startDate = fmtDate(lmpPlusWeeks(currentLmp, t.startWeek));
+        const endDate   = fmtDate(lmpPlusWeeks(currentLmp, t.endWeek));
+        s += `
+          <div class="test-card ${status}">
+            <div class="test-header">
+              <div>
+                <div class="test-name">${t.name}</div>
+                <div class="test-window">
+                  📅 ${t.windowLabel}
+                  &nbsp;·&nbsp;
+                  <span class="cal-dates">${startDate} – ${endDate}</span>
+                </div>
+              </div>
+              <span class="badge ${badgeClass}">${badgeText}</span>
+            </div>
+            <div class="test-desc">${t.description}</div>
+          </div>`;
+      });
+      return s;
+    }
+
+    let html = '';
+    html += renderSection('Due Now',           due,     'due',     'badge-due',     'Schedule Now');
+    html += renderSection('Available Anytime', anytime, 'anytime', 'badge-anytime', 'Order Anytime');
+    html += renderSection('Coming Up Soon',    soon,    'soon',    'badge-soon',    'Coming Up');
+    html += renderSection('Upcoming',          future,  'future',  'badge-future',  'Upcoming');
+    html += renderSection('Window Passed',     done,    'done',    'badge-done',    'Window Passed');
+
+    const resultsEl = document.getElementById('results');
+    resultsEl.innerHTML = html || '<p style="text-align:center;color:#999;padding:20px">No tests found for this gestational age.</p>';
+    resultsEl.style.display = 'block';
+    document.getElementById('print-btn').style.display = 'block';
+    document.getElementById('reminder-card').style.display = 'block';
+    document.getElementById('reminder-msg').style.display = 'none';
+    document.getElementById('remind-btn').disabled = false;
+    document.getElementById('remind-btn').textContent = 'Sign Me Up';
+  }
+
+  async function signUpForReminders() {
+    const email = document.getElementById('patient-email').value.trim();
+    if (!email || !email.includes('@')) {
+      showMsg('Please enter a valid email address.', 'error');
+      return;
+    }
+    if (!currentEdd) {
+      showMsg('Please enter your due date first.', 'error');
+      return;
+    }
+
+    const btn = document.getElementById('remind-btn');
+    btn.disabled = true;
+    btn.textContent = 'Signing up…';
+
+    try {
+      const res = await fetch('/api/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, edd: currentEdd }),
+      });
+
+      if (res.ok) {
+        showMsg('✓ You\'re signed up! You\'ll receive a reminder 7 days before each test window opens.', 'success');
+        btn.textContent = 'Signed Up ✓';
+      } else {
+        const data = await res.json().catch(() => ({}));
+        showMsg(data.error || 'Something went wrong. Please try again.', 'error');
+        btn.disabled = false;
+        btn.textContent = 'Sign Me Up';
+      }
+    } catch {
+      showMsg('Could not connect. Please try again later.', 'error');
+      btn.disabled = false;
+      btn.textContent = 'Sign Me Up';
+    }
+  }
+
+  function showMsg(text, type) {
+    const el = document.getElementById('reminder-msg');
+    el.textContent = text;
+    el.className = `reminder-message ${type}`;
+    el.style.display = 'block';
+  }
+
+  document.getElementById('edd').addEventListener('keydown', e => {
+    if (e.key === 'Enter') calculate();
+  });
+  document.getElementById('patient-email')?.addEventListener('keydown', e => {
+    if (e.key === 'Enter') signUpForReminders();
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "name": "prenatal-test-scheduler",
+  "version": "1.0.0",
+  "description": "Prenatal test schedule widget with Mailchimp reminder integration",
+  "engines": {
+    "node": ">=18"
+  }
+}
